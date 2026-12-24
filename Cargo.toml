@@ -17,20 +17,5 @@ pollsendd = { version = "0.4.0" }
 maintainer = "Ilya Bylich"
 depends = "network-manager"
 extended-description = ""
-assets = [
-    [
-        "target/release/nm-mon",
-        "usr/bin/nm-mon",
-        "755",
-    ],
-    [
-        "systemd/nm-mon.service",
-        "usr/lib/systemd/system/nm-mon.service",
-        "644",
-    ],
-    [
-        "systemd/nm-mon.socket",
-        "usr/lib/systemd/system/nm-mon.socket",
-        "644",
-    ],
-]
+maintainer-scripts = "systemd/"
+systemd-units = { enable = true, start = true, restart-after-upgrade = true }
