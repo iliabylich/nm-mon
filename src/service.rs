@@ -1,6 +1,5 @@
 use crate::{dbus::DBus, dbus_queue::DBusQueue, nm::NM};
 use anyhow::Result;
-use nm_mon::Event;
 use pollsendd::Service;
 use rustix::event::{PollFd, PollFlags};
 use std::os::fd::AsRawFd;
@@ -10,7 +9,6 @@ pub struct NmMonService {
     nm: NM,
     dbus: DBus,
     readbuf: Vec<u8>,
-    last_ssid_and_strength_event: Option<Event>,
 }
 
 impl NmMonService {
@@ -26,7 +24,6 @@ impl NmMonService {
             nm,
             dbus,
             readbuf,
-            last_ssid_and_strength_event: None,
         })
     }
 }
@@ -54,11 +51,7 @@ impl Service<1> for NmMonService {
             self.nm.handle(message, &mut events, &mut self.queue);
             log::trace!("{events:?}");
             for event in events {
-                let buf = event.serialize();
-                (broadcast)(&buf);
-                if matches!(event, Event::SsidAndStrength { .. }) {
-                    self.last_ssid_and_strength_event = Some(event);
-                }
+                (broadcast)(&event.serialize());
             }
         }
 
@@ -75,8 +68,8 @@ impl Service<1> for NmMonService {
     }
 
     fn on_client_connected(&mut self, mut write: impl FnMut(Vec<u8>)) -> Result<(), Self::Error> {
-        if let Some(last_ssid_and_strength_event) = &self.last_ssid_and_strength_event {
-            (write)(last_ssid_and_strength_event.serialize().to_vec());
+        if let Some(event) = self.nm.last_ssid_and_strength_event() {
+            (write)(event.serialize().to_vec());
         }
         Ok(())
     }

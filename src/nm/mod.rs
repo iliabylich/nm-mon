@@ -84,6 +84,8 @@ impl NM {
             }
             ActiveAccessPointEvent::Disconnected => {
                 self.ssid_and_strength.stop(q);
+                self.last_ssid = None;
+                self.last_strength = None;
             }
         }
     }
@@ -118,12 +120,16 @@ impl NM {
             got_diff = true;
         }
 
-        if got_diff
-            && let Some(ssid) = self.last_ssid.clone()
-            && let Some(strength) = self.last_strength
-        {
-            events.push(Event::SsidAndStrength { ssid, strength });
+        if got_diff && let Some(event) = self.last_ssid_and_strength_event() {
+            events.push(event);
         }
+    }
+
+    pub(crate) fn last_ssid_and_strength_event(&self) -> Option<Event> {
+        Some(Event::SsidAndStrength {
+            ssid: self.last_ssid.clone()?,
+            strength: self.last_strength?,
+        })
     }
 
     pub(crate) fn handle(
