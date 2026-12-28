@@ -3,6 +3,7 @@ pub enum Event {
     UploadSpeed { bytes_per_sec: u64 },
     DownloadSpeed { bytes_per_sec: u64 },
     SsidAndStrength { ssid: String, strength: u8 },
+    Disconnected,
 }
 
 #[allow(dead_code)]
@@ -35,6 +36,9 @@ impl Event {
                 out[4..8].copy_from_slice(&(len as u32).to_be_bytes());
                 out[8..8 + len].copy_from_slice(&ssid.as_bytes()[..len]);
             }
+            Self::Disconnected => {
+                out[0] = 4;
+            }
         }
 
         out
@@ -62,6 +66,8 @@ impl Event {
                 },
                 strength: buf[1],
             },
+
+            4 => Event::Disconnected,
 
             _ => unreachable!(),
         }

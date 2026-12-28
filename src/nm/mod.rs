@@ -77,7 +77,12 @@ impl NM {
         }
     }
 
-    fn on_active_access_point_event(&mut self, e: ActiveAccessPointEvent, q: &mut DBusQueue) {
+    fn on_active_access_point_event(
+        &mut self,
+        e: ActiveAccessPointEvent,
+        events: &mut Vec<Event>,
+        q: &mut DBusQueue,
+    ) {
         match e {
             ActiveAccessPointEvent::Connected(path) => {
                 self.ssid_and_strength.start(path, q);
@@ -86,6 +91,7 @@ impl NM {
                 self.ssid_and_strength.stop(q);
                 self.last_ssid = None;
                 self.last_strength = None;
+                events.push(Event::Disconnected);
             }
         }
     }
@@ -149,7 +155,7 @@ impl NM {
         }
 
         if let Some(e) = self.active_access_point.handle(message, q) {
-            self.on_active_access_point_event(e, q);
+            self.on_active_access_point_event(e, events, q);
             return;
         }
 
