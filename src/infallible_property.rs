@@ -42,6 +42,7 @@ where
     }
 
     pub(crate) fn get_and_subscribe(&mut self, property: T, q: &mut impl OutgoingQueue) {
+        self.unsubscribe(q);
         if let Err(err) = self.try_get_and_subscribe(property, q) {
             log::error!("{err:?}");
             self.unsubscribe(q);
