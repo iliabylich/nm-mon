@@ -31,26 +31,9 @@ impl Event {
                 out[0] = 3;
                 out[1] = *strength;
 
-                let mut ssid_bytes_written = 0;
-                for c in ssid.chars() {
-                    let len = c.len_utf8();
-                    assert!(len <= 4);
-                    if ssid_bytes_written + len >= Self::MAX_SSID_BYTESIZE {
-                        break;
-                    }
-
-                    let mut buf = [0; 4];
-                    c.encode_utf8(&mut buf);
-                    let buf = &buf[..len];
-
-                    let start = 8 + ssid_bytes_written;
-                    let end = start + len;
-                    out[start..end].copy_from_slice(buf);
-
-                    ssid_bytes_written += buf.len();
-                }
-
-                out[4..8].copy_from_slice(&(ssid_bytes_written as u32).to_be_bytes());
+                let len = ssid.floor_char_boundary(Self::MAX_SSID_BYTESIZE);
+                out[4..8].copy_from_slice(&(len as u32).to_be_bytes());
+                out[8..8 + len].copy_from_slice(&ssid.as_bytes()[..len]);
             }
         }
 
